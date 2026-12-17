@@ -26,13 +26,13 @@ The proposals below differ mainly in how much EVM execution gates whether a node
 
 The distinction that separates EIP-8130 from EIP-8202 and EIP-XXXX is subtle but real: EIP-8130's canonical authenticators are contracts that a chain enshrines at constant cost, and permissive chains also run other authenticators via `STATICCALL`. What EIP-8130 fixes is which implementations may gate validity and at what cost, not whether EVM executes at all. EIP-8202 and the Tempo-like gist skip the authenticator-contract step for protocol-defined schemes. EIP-8430 deployed without the Keystore sits further toward the declarative end, next to the Tempo-like gist: secp256k1 only, with batching, sponsorship, and 2D nonces.
 
-The October split also blurs the spectrum. EIP-8130 is no longer a rival transaction format to EIP-8141; it is an authority layer an EIP-8141 account could call, and EIP-8141's new EIP-8397 adopts the same `authenticate(hash, data) -> id` shape for pure, fixed-gas authenticators. Open ERC-8403 proposes one actor lifecycle bound to both.
+The October split also blurs the spectrum. EIP-8130 is no longer a rival transaction format to EIP-8141; it is an authority layer an EIP-8141 account could call, and wallet teams at the December 15 PQAI call asked for a standard key store "such as EIP-8130" that frame accounts would read from VERIFY code, and lightclient replied "I support the keystore." The verifier shapes have diverged, though: EIP-8141's December rewrite replaced its signature list with pure-context `PROOF` verifiers and explicitly rejects verifiers that return the authenticated key, the `IAuthenticator` shape EIP-8397 had borrowed. ERC-8403, merged as a Draft on November 25, defines one actor lifecycle bound to EIP-8141 and mapped onto the Keystore.
 
 ---
 
 ## 2. EIP-8141 — Frame Transaction
 
-Authored by Felix Lange, Vitalik Buterin, lightclient, and others, EIP-8141 introduces transaction type `0x06` with purpose-labeled frames and arbitrary account-code validation through VERIFY frames. It moved to **Scheduled for Inclusion** in Hegotá on August 27, on the understanding that AA ships in Hegotá while "the specific implementation may change, including EIP number." Devcon (November 3) passed without a new decision, and at ACDE #249 (November 19) the only scope option without frames drew no support. A Frame Transaction breakout on August 25 debated EIP-8130 directly; the forum's summary records an outcome that L1 should not enshrine opinionated account models. Since August 20 it added EIP-7778 refund accounting, moved its calldata floor to EIP-7976, made the expiry verifier an ordinary deployed contract, replaced its fee caps with one `max_fee` budget (October 22), and merged sibling EIPs 8288 (aggregation), 8397 (authenticator signatures), and 8455 (RESERVOIR opcode). See [/eip-8141](/eip-8141).
+Authored by Felix Lange, Vitalik Buterin, lightclient, and others, EIP-8141 introduces transaction type `0x06` with purpose-labeled frames and arbitrary account-code validation through VERIFY frames. It moved to **Scheduled for Inclusion** in Hegotá on August 27, on the understanding that AA ships in Hegotá while "the specific implementation may change, including EIP number." At ACDE #249 (November 19) the only scope option without frames drew no support, and by the December 15 PQAI call the planned Q1 Hegotá execution-layer scope was three EIPs: EIP-8141, EIP-7851, and EIP-8151. On December 5 it replaced its outer signature list with `PROOF` frames and a `HASCLAIM` opcode. A Frame Transaction breakout on August 25 debated EIP-8130 directly; the forum's summary records an outcome that L1 should not enshrine opinionated account models. Since August 20 it added EIP-7778 refund accounting, moved its calldata floor to EIP-7976, made the expiry verifier an ordinary deployed contract, replaced its fee caps with one `max_fee` budget (October 22), and merged sibling EIPs 8288 (aggregation), 8397 (authenticator signatures), and 8455 (RESERVOIR opcode). See [/eip-8141](/eip-8141).
 
 ## 3. EIP-8175 — Composable Transaction
 
@@ -62,14 +62,14 @@ A pre-draft gist by Georgios Konstantopoulos (Paradigm/Reth), with no EIP number
 |---|---|---|
 | EIP-8130 | None. Canonical set is k1, P256, WebAuthn, delegate | Hard fork on L1, companion ERC elsewhere; permissive chains can accept a capped PQ contract authenticator without either. PR #12204 added the crypto-agility language |
 | EIP-8430 alone | None; secp256k1 only | Through EIP-8130 integration, or a new transaction-level extension |
-| EIP-8141 | No native PQ scheme. `ARBITRARY (0x0)` witnesses checked by account code, or EIP-8397 pure authenticators; merged EIP-8288 specifies in-mempool aggregation | Account code or a permissionless EIP-8397 authenticator; consensus-registry PR #12011 closed without merge |
+| EIP-8141 | leanSPHINCS protocol verifier in a `PROOF` frame; other PQ schemes as pure-context contract verifiers; EIP-8288 aggregation deferred past Hegotá | Any contract verifier named by address; protocol verifiers added by network upgrade |
 | EIP-8175 | None merged. SECP256K1 and ED25519 are defined; Falcon-512 is an open draft PR | New scheme requires a protocol-spec change and activation |
 | EIP-8202 | `SCHEME_EPHEMERAL_K1` (`0x01`), using Merkle-committed single-use ECDSA keys; no native PQ signature algorithm | A distinct EIP registers a new `scheme_id`; the envelope stays stable but consensus verification and clients change |
 | EIP-8223 | secp256k1 sender only; not a signature-decoupling proposal | n/a |
 | EIP-8224 | Not a signature-scheme proposal (fflonk ZK proof system for privacy, not sender authentication) | n/a |
 | EIP-XXXX | None. Fixed set: secp256k1, P-256, WebAuthn | New scheme would require a protocol-spec change and activation |
 
-EIP-8130's PQ story is architectural rather than cryptographic: no PQ authenticator is defined. The process is now specified rather than open, but on L1 it is fork-paced, while EIP-8141's EIP-8397 route is permissionless.
+EIP-8130's PQ story is architectural rather than cryptographic: no PQ authenticator is defined. The process is now specified rather than open, but on L1 it is fork-paced, while EIP-8141's proof-frame route accepts any pure contract verifier permissionlessly.
 
 ## 9. Mempool / Validation Model
 
@@ -92,7 +92,7 @@ The "Rated" characterizations for EIP-8141/8175/8202/8223/8224 come from a cross
 |---|---|---|---|
 | EIP-8130 | Draft, retitled "Keystore Accounts" | 49 merged PRs through #12386; 8 open, plus four extension drafts | Not on any Ethereum fork list or ACDE #249 scope option. Base deleted its Keystore implementation on November 17; an OP Stack research prototype uses it |
 | EIP-8430 | Draft, merged November 23 via PR #12385 | 20 commits on its creation PR; no open PRs | Not on any Ethereum fork list. Base Everest plans it with no date; Base's client diverges from it on signing domains |
-| EIP-8141 | Draft, Core | 81 canonical-file commits; 17 direct open PRs as of Nov 23; ten `requires` siblings including merged EIP-8288, EIP-8397, and EIP-8455 | Scheduled for Inclusion in Hegotá and in every remaining scope option after ACDE #249; three siblings CFI; merged ERC-8286 and ERC-7902 build on it |
+| EIP-8141 | Draft, Core | 91 canonical-file commits; about 47 open PRs touching it as of Dec 17; fourteen `requires` siblings | Scheduled for Inclusion; one of three EL EIPs in the planned Q1 Hegotá scope per the Dec 15 PQAI call; merged ERC-8286, ERC-7902, and ERC-8403 build on it |
 | EIP-8175 | Draft | 3 merged PRs and 1 open Falcon-512 draft PR | No fork-inclusion or dependent-ERC activity found in current research |
 | EIP-8202 | Draft, merged to master | 1 PR (#11438, merged Apr 22, 2026) | No fork-inclusion activity found in current research |
 | EIP-8223 | Open PR only | 1 PR (#11509, opened Apr 11, 2026), no merge or review cycle yet | Very early stage |

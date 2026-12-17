@@ -310,7 +310,7 @@ The duplicate PR #11144 (opened January 21, closed January 29) is tracked under 
 
 ## Active/Open PRs
 
-*As of November 23, 2026.*
+*As of December 17, 2026.*
 
 ### PR #11578 — "Add opaque_input bytes field"
 
@@ -342,7 +342,7 @@ The duplicate PR #11144 (opened January 21, closed January 29) is tracked under 
 - **Opened**: September 3, 2026, +252/-28
 - **Why**: Let non-admin actors live in an offchain-maintained image rather than one onchain slot each, while keeping admins onchain.
 - **Proposed change**: A permanent opt-in mode where the Keystore verifies an admin signature over a complete successor image, reconstructs the acting leaf's Merkle membership itself, and requires a configured checkpointer to accept that exact image. Root approvals can cover a batch of keys and be reused across transactions.
-- **Status**: Open, awaiting author review. AnkushinDaniil read it as a concrete realization of ERC-8403's committed-root binding (Sep 3, Sep 5). Agusx1211 (Sep 11) said admin co-approval addressed his concern about a checkpointer granting authority alone, but asked for opt-in **freshness for admins**, since a revoked admin on one chain can still act on a lagging chain.
+- **Status**: Open, awaiting author review. AnkushinDaniil read it as a concrete realization of ERC-8403's committed-root binding (Sep 3, Sep 5). Agusx1211 (Sep 11) said admin co-approval addressed their concern about a checkpointer granting authority alone, but asked for opt-in **freshness for admins**, since a revoked admin on one chain can still act on a lagging chain.
 
 ### PR #12313 — "Optional checkpointed actors"
 
@@ -360,14 +360,6 @@ The duplicate PR #11144 (opened January 21, closed January 29) is tracked under 
 - **Proposed change**: Gives the multichain channel its own epoch and unsequenced mode, generalizes `IncrementLocalEpoch` to `IncrementEpoch`, adds `AuthorizeTransientActor` writing an actor to EIP-1153 transient storage for one transaction, and permits pure-add or expiry-only `AuthorizeActor` while locked.
 - **Status**: Draft, stacked on the since-merged #12333.
 
-### PR #12341 — "Optional model-neutral change digest for portable actor changes"
-
-- **Author**: AnkushinDaniil (community)
-- **Opened**: September 15, 2026, +8/-0
-- **Why**: A key change signed only over outcome fields (domain, chain ID or 0, account, `actorId`, old and new config) could be applied through EIP-8130, another native AA model reading the same record, or another chain.
-- **Proposed change**: An additive `MAY` digest that leaves the sequenced batch digest untouched, motivated by ERC-8403 and its proof of concept. A November 4 commit binds `sequence` and `policyData` into the digest.
-- **Status**: Open, awaiting author review.
-
 ### PR #12462 — "Simplify the Keystore"
 
 - **Author**: chunter-cb
@@ -376,13 +368,29 @@ The duplicate PR #11144 (opened January 21, closed January 29) is tracked under 
 - **Proposed change**: Cuts scope to `OPERATOR 0x01` and `POLICY 0x02`, removing `SELF_PAYER`, `SPONSOR_PAYER`, and `NONCE`. Policy actors become ordinary actors whose `actorId` commits to caller, policy, and configuration, with no manager slots or transaction-path gate. Adds epochs to the multichain channel and removes account lock, restating high-rate payers as canonical bytecode plus an immutable contract-backed admin.
 - **Status**: Draft, opened the day #12386 merged. If merged it would reverse most of PR #11918's July scope model.
 
+### PR #12887 — "Add Amie Corso, Conner Swenberg, and Danyal Prout as authors"
+
+- **Author**: chunter-cb
+- **Opened**: December 9, 2026 (draft), +1/-1
+- **Why**: "EIPs record contributors in that field."
+- **Proposed change**: Adds three Coinbase contributors (@amiecorso, @ilikesymmetry, @danyalprout) to EIP-8130's `author` header. On Base's implementation, amiecorso authored PR #45 (account-scoped ERC-1271) and the wallet-agnostic policy series, and ilikesymmetry the per-actor revocation strawman #89; Danyal Prout has no prior activity recorded on this site.
+- **Status**: Draft with no review. It would make EIP-8130 a multi-author proposal for the first time; EIP-8430 would still list chunter-cb alone.
+
 ### Related EIP drafts
 
 - **PR [#12218](https://github.com/ethereum/EIPs/pull/12218)** — chunter-cb, opened August 21, +235/-0, EIP-8386 "Transaction Events View," read-only views over the current transaction's log journal. jochem-brouwer requested changes again on November 3, noting "upstream drift": the draft still attributes the Transaction Context precompile and call phases to EIP-8130 rather than EIP-8430.
-- **PR [#12221](https://github.com/ethereum/EIPs/pull/12221)** — chunter-cb, opened August 21, +441/-0, EIP-8387 "Stateless Accounts" (`requires: 8130`). jochem-brouwer requested changes again on November 3; his review notes its account-change numbering does not match the merged EIP-8130 and EIP-8430 texts.
+- **PR [#12221](https://github.com/ethereum/EIPs/pull/12221)** — chunter-cb, opened August 21, +441/-0, EIP-8387 "Stateless Accounts" (`requires: 8130`). jochem-brouwer requested changes again on November 3; the review notes its account-change numbering does not match the merged EIP-8130 and EIP-8430 texts.
 - **PR [#12222](https://github.com/ethereum/EIPs/pull/12222)** — chunter-cb, opened August 21, +285/-0, EIP-8388 "Keystore Signatures for Execution Txs" (`requires: 8130`). jochem-brouwer requested changes September 19.
-- **PR [#12240](https://github.com/ethereum/EIPs/pull/12240)** — chunter-cb, opened August 25, +316/-0, unnumbered "Keystore Expired Actor Pruning." jochem-brouwer requested changes October 14 and noted failing CI.
+- **PR [#12240](https://github.com/ethereum/EIPs/pull/12240)** — chunter-cb, opened August 25, +285/-0, unnumbered "Keystore Expired Actor Pruning." Three December 10 commits rewrote it to sweep the existing hexary trie with no layout change, on the premise that every Keystore actor, "including a policy grant (a zero-scope actor)," is a single word, and that the implicit self-actor is gated on EIP-7851 code rather than a Keystore flag. Neither premise matches merged EIP-8130, which stores policy slots separately and uses a `DEFAULT_EOA_REVOKED` flag. CI still fails.
 
+
+### Unsubmitted drafts on the author's fork
+
+These are not `ethereum/EIPs` PRs and cannot merge as they stand; they are listed because they would rewrite both sibling standards.
+
+- **[chunter-cb/EIPs #31](https://github.com/chunter-cb/EIPs/pull/31)** — opened December 3, +325/-347, "minimal Keystore (capability bits, zero-scope policy grants, EIP-7851 key retirement)." Matches the unreviewed contracts in [base/eip-8130 #114](https://github.com/base/eip-8130/pull/114) (+3,084/-9,657). Replaces the five-grant scope with `CONFIG`/`OPERATOR`/`PAYER`, stores policy grants as zero-scope actors, adds a Threshold authenticator, and removes lock, epochs, `UNSEQUENCED` batches, built-in creation, `POLICY`, and `NONCE`. It goes further than draft #12462.
+- **[chunter-cb/EIPs #32](https://github.com/chunter-cb/EIPs/pull/32)** — opened December 7, +74/-48, "EIP-8430: name every sender and payer; 0x79 signing domains." Removes the recovered-sender form and open payer mode, adopts `0x7900`/`0x7901`/`0x7902`, and fixes the getter cross-reference.
+- **[chunter-cb/EIPs #33](https://github.com/chunter-cb/EIPs/pull/33)** — opened December 10, +444/-0, "Add EIP: Native Authenticator Delegation," marked "Not for upstream yet." A `0xef0101` designator committing an EOA's root authority to a stateless authenticator, replacing EIP-7851 for both EIP-8430 and EIP-8141.
 ---
 
 ## Rejected/Closed PRs
@@ -405,4 +413,6 @@ The duplicate PR #11144 (opened January 21, closed January 29) is tracked under 
 
 **PR [#12192](https://github.com/ethereum/EIPs/pull/12192)** — chunter-cb, opened August 18 and closed August 19, 2026, +103/-26. Follow-up draft adding transaction context and timestamp normalization. Closed in favor of #12204.
 
-**PR [#12248](https://github.com/ethereum/EIPs/pull/12248)** — pedrouid, opened August 27, closed September 3, 2026, +1,317/-0. "Native Account Abstraction Transactions" proposed three composable EIPs (EIP-8398 transaction, EIP-8401 portable Keystore, EIP-8402 policies, lock, and nonce-free mode) while leaving EIP-8130 unchanged. abcoathup suggested "it may be easier to create a new EIP" for the Keystore layer depending on chunter-cb's approach, and asked that each EIP get its own PR and thread; jochem-brouwer said he could not review a PR creating three EIPs. Closed without merge. The transaction/Keystore separation it proposed later arrived through chunter-cb's own PRs #12385 and #12386.
+**PR [#12248](https://github.com/ethereum/EIPs/pull/12248)** — pedrouid, opened August 27, closed September 3, 2026, +1,317/-0. "Native Account Abstraction Transactions" proposed three composable EIPs (EIP-8398 transaction, EIP-8401 portable Keystore, EIP-8402 policies, lock, and nonce-free mode) while leaving EIP-8130 unchanged. abcoathup suggested "it may be easier to create a new EIP" for the Keystore layer depending on chunter-cb's approach, and asked that each EIP get its own PR and thread; jochem-brouwer said they could not review a PR creating three EIPs. Closed without merge. The transaction/Keystore separation it proposed later arrived through chunter-cb's own PRs #12385 and #12386.
+
+**PR [#12341](https://github.com/ethereum/EIPs/pull/12341)** — AnkushinDaniil, opened September 15, closed December 16, 2026, +8/-0. "Optional model-neutral change digest for portable actor changes," motivated by ERC-8403. Closed by its author with no comment and no author review ever posted; its EIP-8141 counterpart, #12340, had been closed in October after ERC-8403 changes made it unnecessary.

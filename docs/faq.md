@@ -57,6 +57,12 @@ No. EIP-8130 guarantees identical validity, execution, and gas for them, and EIP
 **1.17 Is EIP-8430 merged?**
 Yes, as a Draft on November 23, 2026 (PR #12385), so both siblings now have canonical text, though a few integration details still disagree. See [EIP-8430 Spec](/eip-8430).
 
+**1.18 Is EIP-8130 being redesigned?**
+Possibly: a "Minimal Keystore" rewrite with `CONFIG`/`OPERATOR`/`PAYER` bits and no lock or epochs exists on the author's fork and in an unreviewed Base contracts PR, but it has not been submitted upstream. See [Overview](/overview#a-pending-redesign-of-both).
+
+**1.19 Will EIP-8430 keep open payers?**
+The merged text has them, but an unsubmitted revision on the author's fork would remove open payers and recovered senders and adopt Base's `0x7900` domains. See [EIP-8430 Spec](/eip-8430#pending-revision).
+
 ---
 
 ## 2. The Authenticator and Validation Model
@@ -197,7 +203,7 @@ No, by design. Community contributor pochenai flagged the lack of expiry (closed
 No. Lock and Unlock are operations in `applySignedAccountChanges`, but only on the local channel, so a multichain update can fail on one separately locked deployment. See [Cross-Chain Accounts](/cross-chain-accounts).
 
 **5.4 Do any of the other alternatives covered on this site offer comparable cross-chain portability?**
-Not in their base specs, though an EIP-8141 account could consume the EIP-8130 Keystore and open ERC-8403 proposes home-chain sync for frame accounts. See [Cross-Chain Accounts](/cross-chain-accounts).
+Not in their base specs, though an EIP-8141 account could consume the EIP-8130 Keystore and ERC-8403 (merged November 25) defines home-chain sync for frame accounts. See [Cross-Chain Accounts](/cross-chain-accounts).
 
 **5.5 What was the Celo CIP-64 migration discussion about?**
 karlb (forum posts #12-22, Jun 5 - Jul 8, 2026) explored letting a chain set a default authenticator so existing Celo accounts could adopt EIP-8130 without individually writing config; it resolved with the `0x79`/`0x7A` transaction-type renumbering, not a merged default-authenticator mechanism. See [Feedback Evolution](/feedback-evolution).
@@ -244,7 +250,7 @@ Deploy it freely; permissive chains accept it within `MAX_AUTHENTICATION_GAS`, w
 `createAccount`/`importAccount` now revoke the implicit secp256k1 owner by default (PR #11815, Jun 18), so a freshly created or imported account doesn't leave a live k1 key unless one is explicitly listed in `initial_actors`. See [EIP-8130 Spec](/current-spec).
 
 **7.4 Does EIP-8130 have a block-level proof-aggregation mechanism for PQ signatures?**
-No. Unlike EIP-8141's sibling EIP-8288 (merged as a Draft on September 9, specifying in-mempool signature and proof aggregation), EIP-8130 verifies each signature independently. See [PQ Scheme Agility](/pq-scheme-agility).
+No. EIP-8141's sibling EIP-8288 (merged as a Draft on September 9) specifies in-mempool aggregation, though it was deferred past Hegotá in December; EIP-8130 verifies each signature independently. See [PQ Scheme Agility](/pq-scheme-agility).
 
 **7.5 How does EIP-8130's PQ posture compare to EIP-8202's?**
 Neither current draft defines a PQ scheme: EIP-8202 currently defines secp256k1 plus Merkle-committed ephemeral secp256k1 keys, while EIP-8130 leaves room for a future canonical authenticator. See [PQ Scheme Agility](/pq-scheme-agility).
@@ -274,14 +280,17 @@ EIP-XXXX shares three of EIP-8130's cryptographic primitives (secp256k1, P-256, 
 **8.7 Does EIP-8130's spec text compare itself to any of these alternatives?**
 No. Since PR #12386 it names EIP-8141 frame accounts as Keystore consumers, but it draws no comparison; this site's comparisons are editorial analysis. See [Competing Standards](/competing-standards).
 
+**8.8 Which proposal adds the most new EVM opcodes?**
+EIP-8141, with six since its December rewrite replaced `SIGPARAM` and `SIGDATACOPY` with `HASCLAIM`; EIP-8130 and EIP-8430 add zero. See [Developer Tooling](/developer-tooling).
+
 **8.9 What is EIP-8397, and how does it relate to EIP-8130?**
-An EIP-8141 companion (merged Oct 14) adding permissionless, fixed-gas, pure `authenticate(digest, proof) -> key_id` authenticators: EIP-8130's interface without a canonical set or Keystore. See [EIP-8141](/eip-8141).
+An EIP-8141 companion (merged Oct 14) with `authenticate(digest, proof) -> key_id` authenticators, EIP-8130's interface without a canonical set; it is stale since EIP-8141 dropped its signature list on December 5. See [EIP-8141](/eip-8141).
 
 **8.10 Did L1 developers choose between EIP-8130 and EIP-8141?**
-EIP-8141 was Scheduled for Inclusion in Hegotá on Aug 27, and no call around Devcon changed that; the five Hegotá scope options shown at ACDE #249 (Nov 19) include neither EIP-8130 nor EIP-8430. See [Feedback Evolution](/feedback-evolution).
+Effectively yes for L1: EIP-8141 is one of three EL EIPs in Hegotá's planned Q1 scope per the December 15 PQAI call, and neither EIP-8130 nor EIP-8430 is on any Hegotá list. See [Feedback Evolution](/feedback-evolution).
 
-**8.8 Which proposal adds the most new EVM opcodes?**
-EIP-8141, with seven after `SIGDATACOPY` joined `APPROVE`, `TXPARAM`, frame-data, frame-parameter, and signature-parameter operations; EIP-8130 adds zero. See [Developer Tooling](/developer-tooling).
+**8.11 Is there L1 interest in a keystore like EIP-8130's?**
+Yes, as an account-layer standard: at the December 15 PQAI call wallets asked for a standard key store "such as EIP-8130" and lightclient replied "I support the keystore," but no keystore EIP is in Hegotá. See [Developer Tooling](/developer-tooling).
 
 ---
 

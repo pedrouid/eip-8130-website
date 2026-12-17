@@ -42,11 +42,13 @@ A comprehensive index of jargon used across this site: the sibling standards EIP
 - **Keystore** — The contract at `KEYSTORE_ADDRESS` storing actors, account state, change channels, creation, and locks. PR #12135 renamed it and made the Base contracts authoritative; PR #12295 renamed the EIP "Keystore Accounts"; PR #12386 made the Keystore the EIP's entire scope.
 - **KEYSTORE_ADDRESS** — The Keystore address used in account derivation and actor-management operations, formerly `ACCOUNT_CONFIG_ADDRESS`.
 - **local_epoch / local_sequence** — Two `uint32` local-channel fields packed into one signed `uint64`; the epoch enables bulk invalidation of `UNSEQUENCED` changes.
+- **Minimal Keystore (draft)** — The author's December 2026 redesign of EIP-8130, on their fork (chunter-cb/EIPs #31) and in unreviewed contracts (base/eip-8130 #114): one-slot actor and account-state records, `CONFIG`/`OPERATOR`/`PAYER` capability bits, zero-scope policy grants, and no lock or epochs. Not submitted upstream.
 - **policy_commitment / policy_manager** — Two extra storage slots written verbatim when an authorizing change carries exactly 52 bytes of `policyData`, regardless of scope (PR #12333). Read only during execution; whether they gate the sender depends on the `POLICY` bit.
 - **policyData** — The authorization-time payload, either empty (clears policy slots) or exactly `manager (20 bytes) || commitment (32 bytes)`. Its length, not the scope, decides what is stored.
 - **reserved bits (actor_config)** — The final four bytes of `actor_config`, which must be zero on write so future layouts fail closed.
 - **scope (`uint16`)** — The per-actor grant mask. Zero denotes admin; bits 0-4 are OPERATOR, SELF_PAYER, SPONSOR_PAYER, POLICY, and NONCE (order from PR #12333), while 5-15 are spare.
 - **Self-actor** — The actor whose `actorId` is the account address right-aligned in 32 bytes. It has inline secp256k1 and ordinary configured-authenticator forms.
+- **Zero-scope policy grant (proposed)** — In the Minimal Keystore draft, a session key or subscription stored as an actor with no capability bits, whose `authenticator` field names the policy contract and whose `actorId` commits to the caller and policy.
 - **Transient actor** — Proposed in draft PR #12334: an actor written to EIP-1153 transient storage for one transaction via `AuthorizeTransientActor`, consulted only when no persistent actor occupies the same id. Not in the merged spec.
 - **UNSEQUENCED** — A local signed-change mode that may land in any order within the current epoch and is invalidated by `IncrementLocalEpoch`.
 
@@ -54,6 +56,7 @@ A comprehensive index of jargon used across this site: the sibling standards EIP
 
 ## 3. Scope Grants and Authorization
 
+- **CONFIG / OPERATOR / PAYER / OWNER (proposed)** — The Minimal Keystore draft's capability bits (`0x01`, `0x02`, `0x04`, with `OWNER = 0x07`), where `0x00` grants nothing and no bit implies another. They would replace the merged admin-as-zero model.
 - **ERC-1271** — The `isValidSignature(hash, signature)` standard used for import authorization and as a compatibility wrapper around EIP-8130's account-scoped `validateSignature` path.
 - **NONCE (grant, 0x10)** — Permits a restricted actor to use a consumer's sequenced nonce channels; without it, a restricted actor may only use nonce-free mode. Moved from `0x04` in PR #12333.
 - **OPERATOR (grant, 0x01)** — Permits ungated initiation to any target and confers operational (ERC-1271) authority. Renamed from SENDER in PR #12333 (Sep 14, 2026); unlike SENDER, it is not suppressed by POLICY.
@@ -79,6 +82,7 @@ A comprehensive index of jargon used across this site: the sibling standards EIP
 - **Non-canonical authenticator** — Any `IAuthenticator` contract not in the canonical set. Always usable inside EVM execution; usable on the EIP-8430 path only on permissive chains, metered and capped by `MAX_AUTHENTICATION_GAS`.
 - **p256 / passkey** — Two canonical authenticator entries: P-256 (secp256r1) raw signatures and WebAuthn/FIDO2 passkey signatures, both deriving `actorId = keccak256(x || y)`.
 - **replaySafeHash** — The account- and chain-scoped digest used by `validateSignature` to prevent cross-account signature replay. First prototyped in Base PR #45 and made canonical in evolved form by EIP PR #12135.
+- **ThresholdAuthenticator (proposed)** — A weighted M-of-N multisig authenticator the Minimal Keystore draft would add to the canonical set, with up to 48 owners and mixed signer types.
 - **validateSignature** — The Keystore's account-aware signature path. It consumes a `Local (0x01)` or `Multichain (0x02)` envelope, authenticates `replaySafeHash`, and returns `(actorId, scope)`. The spec notes it can run natively as a precompile.
 
 ---
@@ -186,6 +190,7 @@ A comprehensive index of jargon used across this site: the sibling standards EIP
 - **EIP-2780** — "Resource-Based Intrinsic Transaction Gas"; merged EIP-8430 decomposes its gas schedule into the same primitives (account access, nonce write, balance write, first-call access) without depending on it.
 - **EIP-7623** — The calldata floor. PR #12320 (Sep 16, 2026) applied it to EIP-8130 transactions, which have no `data` field for it to floor; EIP-8430 now requires it.
 - **EIP-7702** — Set-code delegation for EOAs (`0xef0100` indicator). EIP-8430 requires it and keeps the indicator mandatory even where standalone 7702 transactions are disabled; EIP-8130 itself no longer lists it.
+- **EIP-7851** — "Code-Controlled EOA Delegation" (Draft): an `0xef0101` designator that permanently disables a delegated EOA's ECDSA key. Chosen over EIP-8298 at the December 8, 2026 PQ-EL breakout and named in Hegotá's planned scope, though EIP-8081 still lists it as declined; EIP-8141 now requires it. The Minimal Keystore draft retires the implicit self-actor through it.
 - **EIP-8038** — "State-Access Gas Cost Update"; where active, EIP-8430's `COLD_ACCOUNT_ACCESS` becomes 3,000 instead of EIP-2929's 2,600.
 - **EIP-8130** — "Keystore Accounts" (originally "Account Abstraction by Account Configuration"), one of this site's two subjects: since PR #12386 a transport-neutral Keystore that authorizes account actors through authenticator contracts, designed to pair with EIP-8430. See [/current-spec](/current-spec).
 - **EIP-8141** — "Frame Transaction," EIP-8130's most direct competitor and, since August 27, Scheduled for Inclusion in Hegotá (still the case after ACDE #249 on November 19): a programmable native-AA transaction type built from purpose-labeled "frames." EIP-8130 now names its frame accounts as Keystore consumers. See [/eip-8141](/eip-8141).
@@ -197,31 +202,33 @@ A comprehensive index of jargon used across this site: the sibling standards EIP
 - **EIP-8386** — "Transaction Events View" (open PR #12218): read-only views over the logs emitted so far in the current transaction, for in-phase outcome assertions.
 - **EIP-8387** — "Stateless Accounts" (open PR #12221, `requires: 8130`): transaction-scoped accounts with an initial actor set and no Keystore write.
 - **EIP-8388** — "Keystore Signatures for Execution Txs" (open PR #12222, `requires: 8130`): EIP-1559 and EIP-2930 transactions authenticated through the Keystore.
-- **EIP-8397** — "Frame Authenticator Signatures" (merged Oct 14, 2026, PR #12244, leekt): an EIP-8141 `AUTHENTICATOR` scheme with permissionless, pure, fixed-gas authenticators returning a `key_id`.
+- **EIP-8397** — "Frame Authenticator Signatures" (merged Oct 14, 2026, PR #12244, leekt): an EIP-8141 `AUTHENTICATOR` scheme with permissionless, pure, fixed-gas authenticators returning a `key_id`. Stale since EIP-8141 removed the signature list on December 5.
 - **EIP-8398 / EIP-8401 / EIP-8402** — Numbers assigned to pedrouid's closed PR #12248, which proposed separate transaction, Keystore, and advanced-controls EIPs.
 - **EIP-8430** — "AA Transaction Type" (merged as a Draft on November 23, 2026 via PR #12385), EIP-8130's sibling standard: the `0x79` transaction split out of EIP-8130 on October 8, usable by plain EOAs with secp256k1 and extended by EIP-8130's Keystore integration. See [/eip-8430](/eip-8430).
 - **EIP-XXXX (Tempo-like Transactions)** — A pre-draft gist (no EIP number, no PR) by Georgios Konstantopoulos bundling a fixed set of wallet UX primitives (batching, validity windows, sponsorship, 2D nonces, passkeys) with no programmable validation and no opcodes. See [/eip-xxxx](/eip-xxxx).
-- **Expired Actor Pruning (draft)** — An unnumbered open draft (PR #12240) for consensus-driven garbage collection of expired Keystore actors.
+- **Expired Actor Pruning (draft)** — An unnumbered open draft (PR #12240) for consensus-driven garbage collection of expired Keystore actors, rewritten on December 10 against the Minimal Keystore's one-word records.
+- **Native Authenticator Delegation (draft)** — An unsubmitted draft EIP on the author's fork (chunter-cb/EIPs #33): a `0xef0101` designator committing an EOA's root authority to a stateless `IAuthenticator`, usable from both EIP-8430 and EIP-8141.
 
 ---
 
 ## 12. EIP-8141 (Frame Transaction) Terminology
 
 - **APPROVE (0xaa)** — EIP-8141's central new opcode; terminates the calling frame successfully and sets transaction-scoped approval flags for payment and/or execution. It charges only memory expansion, with no separate base cost (PR #12003, Jul 23, 2026).
-- **ARBITRARY (scheme 0x0)** — An EIP-8141 outer-signature scheme performing no protocol-level crypto check; `SIGPARAM` exposes its raw bytes so custom verification can run inside a frame. Each entry adds 100 intrinsic gas (PR #11976, Jul 20, 2026).
-- **AUTHENTICATOR (signature scheme)** — EIP-8397's scheme: an authenticator contract runs `authenticate(digest, proof)` in an enforced pure context at 52,600 gas and must return the `key_id` the transaction claims. No registry or allowlist.
+- **ARBITRARY (scheme 0x0)** — A former EIP-8141 outer-signature scheme with no protocol crypto check, read by account code through `SIGPARAM`. Removed with the signature list on December 5, 2026 (PR #12714); pure-context proof-frame verifiers replace it.
+- **AUTHENTICATOR (signature scheme)** — EIP-8397's scheme: an authenticator contract runs `authenticate(digest, proof)` in an enforced pure context at 52,600 gas and returns the claimed `key_id`. It plugged into EIP-8141's signature list, which was removed on December 5, 2026, so it is stale against current EIP-8141.
 - **DEFAULT (frame mode 0)** — An EIP-8141 frame called from `ENTRY_POINT`, used for general execution and post-op logic such as sponsor refunds.
-- **DEP_VERIFY_FRAME_MODE (= 4)** — The frame mode defined by EIP-8141's sibling EIP-8288 for signature and proof aggregation; moved from `3` to `4` in PR #12309 (Oct 7, 2026).
+- **DEP_VERIFY_FRAME_MODE (= 5)** — The frame mode defined by EIP-8141's sibling EIP-8288 for signature and proof aggregation; moved from `3` to `4` (PR #12309) and then to `5` when proof frames took mode `3` in December 2026.
 - **direct evaluation (EIP-8141)** — The PR #12001 fast path letting clients evaluate the default-code, expiry-verifier, and canonical-paymaster validation prefixes without tracing EVM execution, under the same gas and dependency rules.
 - **EXPIRY_VERIFIER** — The sole sanctioned path in EIP-8141 for reading `TIMESTAMP`-derived expiry inside a validation prefix, enforcing an 8-byte Unix-seconds deadline. PR #12387 (Oct 6, 2026) moved it from `address(0x8141)` to an ordinarily deployed contract.
 - **frame** — EIP-8141's core structural primitive: one of up to 64 purpose-labeled sub-calls (`DEFAULT`, `VERIFY`, `SENDER`) composing a transaction, each independently gas-metered.
+- **HASCLAIM (0xb4)** — The EIP-8141 opcode added on December 5, 2026 that tests whether a proof frame proved a given (verifier, key, message) claim. It replaced `SIGPARAM` and `SIGDATACOPY`.
 - **MAX_FRAMES** — The cap on frames per EIP-8141 transaction, reduced from an original 1,000 to 64 via PR #11521 (Apr 14, 2026).
 - **MAX_VERIFY_GAS** — The 100,000-gas cap EIP-8141 imposes on its restrictive mempool tier's validation-prefix execution.
+- **PROOF (frame mode 3)** — The EIP-8141 frame mode added December 5, 2026 (PR #12714): a pure-context verifier at `target` proves a claim, and proof frames precede all others. It replaced the outer signature list.
 - **SENDER (frame mode 2)** — An EIP-8141 frame called from `tx.sender`, requiring an approval already granted by a prior VERIFY frame.
-- **SIGDATACOPY (0xb5)** — EIP-8141's seventh opcode, added by PR #12187 to copy raw signature bytes with static stack requirements.
-- **signatures list** — EIP-8141's dedicated outer transaction field, a typed list of `[scheme, signer, msg, signature]` tuples (schemes `ARBITRARY`, `SECP256K1`, `P256`) built as a forward-compat hook for future PQ aggregation. secp256k1 and P-256 now require canonical low-s signatures; the merged draft has no explicit list bound.
+- **signatures list** — EIP-8141's former outer field of `[scheme, signer, msg, signature]` entries (May to December 2026), removed by PR #12714 in favor of `PROOF` frames.
 - **state gas (EIP-8141)** — The second per-frame resource dimension added by PR #12062, with its own limit, receipt accounting, payer settlement, and EIP-8037 dependency.
-- **TXPARAM / FRAMEDATALOAD / FRAMEDATACOPY / FRAMEPARAM / SIGPARAM** — Five EIP-8141 opcodes reading transaction-, frame-, and signature-scoped data; `SIGPARAM` exposes `ARBITRARY` signature parameters.
+- **TXPARAM / FRAMEDATALOAD / FRAMEDATACOPY / FRAMEPARAM** — Four EIP-8141 opcodes reading transaction- and frame-scoped data; `TXPARAM 0x10` exposes the 40-byte signing hash added December 17, 2026. `SIGPARAM` was removed with the signature list.
 - **VERIFY (frame mode 1)** — An EIP-8141 frame dispatched with STATICCALL semantics; a frame carrying approval authority must call `APPROVE` to succeed.
 
 ---
@@ -274,14 +281,14 @@ A comprehensive index of jargon used across this site: the sibling standards EIP
 - **ERC-8168** — "Payer Service Capability," proposed in open ERC PR #1555. October updates retargeted it at EIP-8430, the EIP-8130 Keystore, and EIP-8141 frame transactions; offers support `payer_sendTransaction`, `payer_signTransaction`, or both.
 - **ERC-8286** — "Modular Accounts for Frame Transactions" (ERC PR #1794, merged July 28, 2026), an application-layer standard building on EIP-8141.
 - **ERC-8340** — "Transaction Metadata Encoding," proposed in open draft ERC PR #1883. It defines deterministic CBOR metadata for attribution, memos, scope, and salted offchain commitments; dormant since July and not yet retargeted at EIP-8430, which now carries the `metadata` field.
-- **ERC-8403** — "Account Authority Lifecycle" (open ERC PR #1979, AnkushinDaniil): one add, rotate, and revoke lifecycle checked against the current authority state, normatively bound to EIP-8141 and informatively mapped onto the EIP-8130 Keystore.
+- **ERC-8403** — "Account Authority Lifecycle" (ERC PR #1979, AnkushinDaniil, merged as a Draft on November 25, 2026): one add, rotate, and revoke lifecycle checked against the current authority state, normatively bound to EIP-8141 and informatively mapped onto the EIP-8130 Keystore.
 
 ---
 
 ## 18. Governance and Process Terms
 
 - **Base Cobalt** — The Base upgrade that went live on Sepolia (Sep 23, 2026) and mainnet (Sep 30) without EIP-8130, after Base moved the activation out on September 8.
-- **Base Everest** — The Base upgrade that plans "Base Transactions (EIP-8430)." As of November 23, 2026 it has no timestamp on any Base network.
+- **Base Everest** — The Base upgrade that plans "Base Transactions (EIP-8430)." As of December 17, 2026 it has no timestamp on any Base network; Base's client released v1.7.0 on December 9 without scheduling it.
 - **Base reference implementation** — Base's canonical `base/eip-8130` contracts and tests, authoritative for Keystore internals since PR #12135; last merged September 2, 2026.
 - **Base Transactions** — Base's name for its EIP-8430 implementation since base/base PR #6642 (Nov 17, 2026), which renamed the client's EIP-8130 code; the transaction type stays `0x79`.
 - **Base Vibenet** — Base's ephemeral developer network (`vibes.base.org`, now redirecting to Base's Vibenet page) for testing in-flight features, including the Keystore.
@@ -290,7 +297,7 @@ A comprehensive index of jargon used across this site: the sibling standards EIP
 - **Draft (EIP status)** — The formal status of both EIP-8130 and EIP-8430 as of November 23, 2026; merged Drafts can still change.
 - **EthMagicians thread** — The community discussion forum thread for EIP-8130 (ethereum-magicians.org/t/eip-8130-account-abstraction-by-account-configurations/25952), the primary venue for design debate outside the PR review process.
 - **Frame Transaction breakouts** — The AA breakout call series run after ACDE #244. Breakout #2 (Aug 25, 2026) debated EIP-8130 directly; breakout #8 (Nov 17) targeted locking the frame spec by year-end.
-- **Hegotá (hard fork)** — The Ethereum hard fork for which EIP-8141 was Considered for Inclusion (PR #11537, Apr 30, 2026) and then Scheduled for Inclusion (PR #12251, Aug 27). Its execution-layer scope was reopened in November: ACDE #249 (Nov 19) compared five options, from enshrined PQ signatures without frames to a normal scope. Neither EIP-8130 nor EIP-8430 has been listed.
+- **Hegotá (hard fork)** — The Ethereum hard fork for which EIP-8141 was Considered for Inclusion (PR #11537, Apr 30, 2026) and then Scheduled for Inclusion (PR #12251, Aug 27). In December its scope narrowed to post-quantum essentials: FOCIL was dropped, and at the December 15 PQAI call the planned Q1 execution-layer scope was EIP-8141, EIP-7851, and EIP-8151. Neither EIP-8130 nor EIP-8430 has been listed.
 - **pqai27** — Ethlabs' November 2026 framing of post-quantum and post-AI timelines that reopened Hegotá scope; its proposal keeps frames, not EIP-8130 or EIP-8430, on the critical path.
 - **SFI (Scheduled for Inclusion)** — The fork-planning status above Considered for Inclusion. EIP-8141's SFI text says the specific AA implementation "may change, including EIP number."
 - **Significant PR** — This site's own classification for a merged PR meeting size or scope thresholds (large diff, cross-cutting spec changes, opcode/constant changes) warranting a full why/what/why-it-matters treatment in [/merged-changes](/merged-changes) rather than a one-line entry.

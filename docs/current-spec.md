@@ -1,6 +1,6 @@
 # EIP-8130 Spec: Keystore Accounts
 
-EIP-8130, now titled **"Keystore Accounts,"** is a Core, Standards Track proposal by Chris Hunter (@chunter-cb, Coinbase/Base), created 2025-10-14, with 49 merged PRs against the spec file as of 2026-11-23. PR [#12295](https://github.com/ethereum/EIPs/pull/12295) (Sep 3) replaced the original title, "Account Abstraction by Account Configuration." PR [#12386](https://github.com/ethereum/EIPs/pull/12386) (Oct 8) then scoped the EIP to the Keystore alone and moved the transaction type into its sibling, [EIP-8430](/eip-8430) ("AA Transaction Type"). The frontmatter now requires only EIPs 170 and 1014. Read the two together: the [Overview](/overview) explains how they combine and why neither requires the other.
+EIP-8130, now titled **"Keystore Accounts,"** is a Core, Standards Track proposal by Chris Hunter (@chunter-cb, Coinbase/Base), created 2025-10-14, with 49 merged PRs against the spec file as of 2026-12-17. PR [#12295](https://github.com/ethereum/EIPs/pull/12295) (Sep 3) replaced the original title, "Account Abstraction by Account Configuration." PR [#12386](https://github.com/ethereum/EIPs/pull/12386) (Oct 8) then scoped the EIP to the Keystore alone and moved the transaction type into its sibling, [EIP-8430](/eip-8430) ("AA Transaction Type"). The frontmatter now requires only EIPs 170 and 1014. Read the two together: the [Overview](/overview) explains how they combine and why neither requires the other.
 
 ::: warning Proposal status
 This page summarizes the canonical **Draft**. EIP-8130 is not finalized, scheduled for an Ethereum L1 hard fork, or active on Ethereum mainnet. EIP-8430, which now carries the transaction format, merged as a Draft on November 23, 2026. Base's [Cobalt upgrade](https://docs.base.org/upgrades/cobalt/overview) went live on Sepolia (Sep 23) and mainnet (Sep 30) **without** EIP-8130. Its [Everest upgrade](https://docs.base.org/upgrades/everest/overview) plans "Base Transactions (EIP-8430)" with no date. Base's client first gated the Keystore behind a never-scheduled test fork, then removed it entirely on November 17 (base/base PR #6635), so no client currently implements the EIP-8130 integration. Present-tense wording below describes the proposal's rules, not a deployed Ethereum feature. Open PRs are called out explicitly.
@@ -11,6 +11,10 @@ The central design still separates authentication from account logic: an authent
 Spec source: [github.com/ethereum/EIPs/blob/master/EIPS/eip-8130.md](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8130.md). Discussion: [ethereum-magicians.org/t/eip-8130-account-abstraction-by-account-configurations/25952](https://ethereum-magicians.org/t/eip-8130-account-abstraction-by-account-configurations/25952).
 
 ---
+
+::: info Pending redesign (not yet submitted)
+On December 3 the author opened a "Minimal Keystore" rewrite of this EIP on the author's own fork ([chunter-cb/EIPs #31](https://github.com/chunter-cb/EIPs/pull/31)), matching unreviewed contracts in [base/eip-8130 #114](https://github.com/base/eip-8130/pull/114). It would replace the scope model below with `CONFIG`/`OPERATOR`/`PAYER` capability bits, store policy grants as zero-scope actors, retire the implicit self-actor through EIP-7851 code, add a Threshold authenticator, and remove account lock, epochs, built-in account creation, `POLICY`, and `NONCE`. An open upstream draft, #12887, would also add three Coinbase co-authors. This page describes the merged text; see the [Overview](/overview#a-pending-redesign-of-both).
+:::
 
 ## Where EIP-8130 Ends and EIP-8430 Begins
 
@@ -204,7 +208,7 @@ Transaction constants (`AA_TX_TYPE`, `AA_PAYER_TYPE`, `NONCE_MANAGER_ADDRESS`, `
 | [Expired Actor Pruning](https://github.com/ethereum/EIPs/pull/12240) | Extension, unnumbered draft | Consensus-driven garbage collection of expired actors |
 | [ERC-8168](https://github.com/ethereum/ERCs/pull/1555) | Application layer, open | Payer service capability (`payer_sendTransaction`, `payer_signTransaction`) |
 | [ERC-8340](https://github.com/ethereum/ERCs/pull/1883) | Application layer, open | Deterministic CBOR encoding for the `metadata` field |
-| [ERC-8403](https://github.com/ethereum/ERCs/pull/1979) | Application layer, open | Account Authority Lifecycle binding one actor lifecycle to both EIP-8130 and EIP-8141 |
+| [ERC-8403](https://github.com/ethereum/ERCs/pull/1979) | Application layer, merged Draft (Nov 25) | Account Authority Lifecycle binding one actor lifecycle to both EIP-8130 and EIP-8141 |
 | [EIP-8141](/eip-8141) | Alternative and named consumer | Frame Transaction; the Keystore names EIP-8141 frame accounts as one of its consumers |
 | [EIP-8175](/eip-8175) | Alternative | Composable Transaction with a programmable fee-authorization prelude |
 | [EIP-8202](/eip-8202) | Alternative | Scheme-Agile Transaction with typed authorizations and extensions |

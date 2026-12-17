@@ -3,7 +3,7 @@
 EIP-8130 and EIP-8430 are sibling standards by the same author, Chris Hunter (@chunter-cb, Coinbase/Base). Until October 2026 they were one proposal. PR [#12386](https://github.com/ethereum/EIPs/pull/12386) (Oct 8) split it in two: **EIP-8130, "Keystore Accounts,"** defines who may act for an account and what each actor may do, and **EIP-8430, "AA Transaction Type,"** defines a transaction that carries those actions onchain. They are designed to work together, but neither requires the other. This site covers both.
 
 ::: warning Proposal status
-Both are merged Drafts: EIP-8130 has 49 merged PRs, and EIP-8430 merged via PR [#12385](https://github.com/ethereum/EIPs/pull/12385) on November 23, 2026. Neither is scheduled for an Ethereum L1 hard fork. On Base, the [Everest upgrade](https://docs.base.org/upgrades/everest/overview) plans EIP-8430 with no date, and on November 17 Base deleted the EIP-8130 Keystore from its client entirely.
+Both are merged Drafts: EIP-8130 has 49 merged PRs, and EIP-8430 merged via PR [#12385](https://github.com/ethereum/EIPs/pull/12385) on November 23, 2026. Neither is scheduled for an Ethereum L1 hard fork. On Base, the [Everest upgrade](https://docs.base.org/upgrades/everest/overview) plans EIP-8430 with no date, and on November 17 Base deleted the EIP-8130 Keystore from its client entirely. A December redesign of both standards exists only as drafts on the author's fork (see [below](#a-pending-redesign-of-both)).
 :::
 
 ---
@@ -45,7 +45,9 @@ A chain may also enshrine the Keystore natively, or use native reads only as a m
 
 ### Both together
 
-On a chain running both, EIP-8130 fills EIP-8430's extension points (next section). As of November 23 no chain plans this configuration: Base, the only announced adopter, removed its Keystore implementation. The one public build of the combination is a research prototype: sm-stack's [EIP-8288 on OP Stack](https://ethresear.ch/t/its-time-to-scale-the-trust-eip-8288-on-op-stack/26208) (November 2) uses the Keystore and the `0x79` transaction because the pair "looks likely to reach L2s first," adding a statement authenticator that keeps post-quantum signatures out of the transaction. The result is the full design the single EIP used to describe: one native transaction whose sender and payer can be any Keystore actor, gated by scope, with account creation and signed configuration changes carried in the same transaction. Accounts with no Keystore state see no difference: EIP-8130 guarantees identical validity, execution, and gas for them, and EIP-8430 prices every authentication, including plain secp256k1, as a signature check plus one cold authorization read so that an extension storing authorizations "need not reprice secp256k1 transactions."
+On a chain running both, EIP-8130 fills EIP-8430's extension points (next section). The result is the full design the single EIP used to describe: one native transaction whose sender and payer can be any Keystore actor, gated by scope, with account creation and signed configuration changes carried in the same transaction. Accounts with no Keystore state see no difference: EIP-8130 guarantees identical validity, execution, and gas for them, and EIP-8430 prices every authentication, including plain secp256k1, as a signature check plus one cold authorization read so that an extension storing authorizations "need not reprice secp256k1 transactions."
+
+As of December 17 no chain plans this configuration: Base, the only announced adopter, removed its Keystore implementation in November. Two public prototypes build on it instead. MetaMask's experimental post-quantum proof of concept ([MetaMask/core #11981](https://github.com/MetaMask/core/pull/11981), December 7, "not intended for review or merging") reads the EIP-8130 Keystore as the account's "source of truth" for keys, on both a theoretical Base chain using `0x79` and an EIP-8141 frames devnet. sm-stack's [EIP-8288 on OP Stack](https://ethresear.ch/t/its-time-to-scale-the-trust-eip-8288-on-op-stack/26208) (November 2) uses the Keystore and the `0x79` transaction because the pair "looks likely to reach L2s first," adding a statement authenticator that keeps post-quantum signatures out of the transaction.
 
 ---
 
@@ -73,9 +75,23 @@ For ten months the transaction type and the account-configuration contract lived
 
 - **L1 debate.** The forum's summary of the August 25 Frame Transaction breakout records an outcome that L1 should not enshrine opinionated account models, while EIP-8130's authenticator model benefits L2s. A transaction type for plain EOAs takes no position on the account model.
 - **Staged rollout.** Base's client moved activation out of Cobalt on September 8 and, in late September, staged the transaction type (Everest) and the Keystore (a never-scheduled test fork) separately. In November it deleted the Keystore code altogether.
-- **Composition.** A Keystore usable by EIP-8141 frame accounts and ERC-4337 accounts is easier to adopt if it is not tied to one transaction format. Open ERC-8403 and ERC-8168 already span both native-AA families.
+- **Composition.** A Keystore usable by EIP-8141 frame accounts and ERC-4337 accounts is easier to adopt if it is not tied to one transaction format. ERC-8403 (merged November 25) and open ERC-8168 already span both native-AA families.
 
 pedrouid's closed PR #12248 had proposed a similar decomposition in August. See [Feedback Evolution](/feedback-evolution) for the full sequence.
+
+---
+
+## A Pending Redesign of Both
+
+In December the author began a coordinated rewrite of both standards. None of it has been submitted to `ethereum/EIPs`: the spec text sits in pull requests on chunter-cb's own fork, and the contracts in an open, unreviewed PR on Base's contracts repository. Everything on this site's spec pages still describes the merged texts.
+
+| Draft | Where | What it would change |
+|---|---|---|
+| Minimal Keystore (EIP-8130) | [chunter-cb/EIPs #31](https://github.com/chunter-cb/EIPs/pull/31) and [base/eip-8130 #114](https://github.com/base/eip-8130/pull/114), opened Dec 3 | Two one-slot mappings; capability bits `CONFIG 0x01`, `OPERATOR 0x02`, `PAYER 0x04` where `0x00` grants nothing; policy grants become zero-scope actors whose authenticator is the policy contract; the implicit self-actor is retired by EIP-7851 code instead of a Keystore flag; a Threshold multisig joins the canonical set; lock, epochs, built-in account creation, `POLICY`, and `NONCE` are removed |
+| EIP-8430 revision | [chunter-cb/EIPs #32](https://github.com/chunter-cb/EIPs/pull/32), opened Dec 7 | Every sender and payer becomes a named 20-byte address, removing the recovered sender and the open payer; signing domains move to `0x7900`/`0x7901`/`0x7902` as Base already uses; the Transaction Context cross-reference is fixed |
+| Native Authenticator Delegation | [chunter-cb/EIPs #33](https://github.com/chunter-cb/EIPs/pull/33), opened Dec 10, "Not for upstream yet" | A new `0xef0101` designator committing an EOA's root authority to a stateless `IAuthenticator`, replacing EIP-7851 and usable from both EIP-8430 and EIP-8141 |
+
+If these land, the relationship described above changes shape. The Keystore would drop most of its EIP-8430-specific machinery (lock, high-rate payers, value rules), its integration would become a scope matrix (`OPERATOR` to send, `PAYER` to pay, `CONFIG` for delegation and config changes), and EIP-8430 alone would lose its open payer mode, which Base still implements and documents. The Keystore pruning draft (#12240) was rewritten on December 10 against this redesign rather than against merged EIP-8130.
 
 ---
 
@@ -89,7 +105,7 @@ pedrouid's closed PR #12248 had proposed a similar decomposition in August. See 
 | [Expired Actor Pruning](https://github.com/ethereum/EIPs/pull/12240) | EIP-8130 only | Consensus cleanup of expired actors |
 | [ERC-8168](https://github.com/ethereum/ERCs/pull/1555) Payer Service Capability | EIP-8430, EIP-8130, EIP-8141 | Payer RPC spanning both native-AA families |
 | [ERC-8340](https://github.com/ethereum/ERCs/pull/1883) Transaction Metadata Encoding | `metadata` field | Written for EIP-8130; the field now lives in EIP-8430 |
-| [ERC-8403](https://github.com/ethereum/ERCs/pull/1979) Account Authority Lifecycle | EIP-8141, mapped onto EIP-8130 | One actor lifecycle across both account models |
+| [ERC-8403](https://github.com/ethereum/ERCs/pull/1979) Account Authority Lifecycle | EIP-8141, mapped onto EIP-8130 | Merged as a Draft on November 25; one actor lifecycle across both account models |
 
 ---
 

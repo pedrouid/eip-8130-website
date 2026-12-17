@@ -79,8 +79,8 @@
 | 2026-09-03 | #12293 | pedrouid | Optional checkpointed Keystore for non-admin actors with admin co-approval |
 | 2026-09-10 | #12313 | pedrouid | Optional checkpointed actor source, an alternative to #12293 |
 | 2026-09-14 | #12334 | chunter-cb | Draft symmetric two-track epochs, `IncrementEpoch`, and transient actors |
-| 2026-09-15 | #12341 | AnkushinDaniil | Optional model-neutral change digest for portable actor changes |
 | 2026-10-08 | #12462 | chunter-cb | Draft Keystore simplification: two scope bits, no policy manager, no account lock |
+| 2026-12-09 | #12887 | chunter-cb | Draft adding Amie Corso, Conner Swenberg, and Danyal Prout as EIP-8130 authors |
 
 ### Related
 
@@ -96,12 +96,16 @@
 | 2026-08-21 | [EIP-8386 / PR #12218](https://github.com/ethereum/EIPs/pull/12218) | Open | Transaction Events View extension of the Transaction Context precompile |
 | 2026-08-21 | [EIP-8387 / PR #12221](https://github.com/ethereum/EIPs/pull/12221) | Open | Stateless Accounts, `requires: 8130` |
 | 2026-08-21 | [EIP-8388 / PR #12222](https://github.com/ethereum/EIPs/pull/12222) | Open | Keystore Signatures for Execution Txs, `requires: 8130` |
-| 2026-08-25 | [Expired Actor Pruning / PR #12240](https://github.com/ethereum/EIPs/pull/12240) | Open draft | Consensus garbage collection of expired Keystore actors |
+| 2026-08-25 | [Expired Actor Pruning / PR #12240](https://github.com/ethereum/EIPs/pull/12240) | Open draft | Consensus garbage collection of expired Keystore actors; rewritten December 10 around single-word actor records |
 | 2026-08-26 – 2026-09-02 | [Base implementation PR #92](https://github.com/base/eip-8130/pull/92), [#95](https://github.com/base/eip-8130/pull/95), [#100](https://github.com/base/eip-8130/pull/100) | Merged | Flag removal, scope-bit reorder, and callback import that EIP PRs #12250 and #12333 then adopted |
 | 2026-08-26 | [EIP-8397 / PR #12244](https://github.com/ethereum/EIPs/pull/12244) | Merged Oct 14 | EIP-8141 companion adding pure, fixed-gas authenticator signatures with an `IAuthenticator`-shaped interface |
-| 2026-08-29 | [ERC-8403 / ERC PR #1979](https://github.com/ethereum/ERCs/pull/1979) | Open | Account Authority Lifecycle, bound to EIP-8141 and mapped onto the EIP-8130 Keystore |
+| 2026-08-29 | [ERC-8403 / ERC PR #1979](https://github.com/ethereum/ERCs/pull/1979) | Merged Nov 25 | Account Authority Lifecycle, bound to EIP-8141 and mapped onto the EIP-8130 Keystore |
 | 2026-09-08 – 2026-09-29 | [base/base PR #4924](https://github.com/base/base/pull/4924), [#5250](https://github.com/base/base/pull/5250), [#5366](https://github.com/base/base/pull/5366) | Merged | Moves activation out of Cobalt to Everest and gates the Keystore to the never-scheduled Zenith fork |
 | 2026-11-10 – 2026-11-17 | [base/base PR #6552](https://github.com/base/base/pull/6552), [#6635](https://github.com/base/base/pull/6635), [#6642](https://github.com/base/base/pull/6642) | Merged | Moves Base's signing domains to `0x7900`/`0x7901`/`0x7902`, deletes the Keystore, and renames the implementation "Base transactions" |
+| 2026-12-03 | [base/eip-8130 PR #114](https://github.com/base/eip-8130/pull/114), [chunter-cb/EIPs #31](https://github.com/chunter-cb/EIPs/pull/31) | Open, unsubmitted | "Minimal Keystore" contracts and matching EIP-8130 rewrite on the author's fork |
+| 2026-12-07 | [chunter-cb/EIPs #32](https://github.com/chunter-cb/EIPs/pull/32) | Open, unsubmitted | EIP-8430 revision naming every sender and payer and adopting `0x7900`-family domains |
+| 2026-12-07 | [MetaMask/core #11981](https://github.com/MetaMask/core/pull/11981) | Draft PoC | Post-quantum wallet prototype using the EIP-8130 Keystore on frames and `0x79` chains |
+| 2026-12-10 | [chunter-cb/EIPs #33](https://github.com/chunter-cb/EIPs/pull/33) | Open, unsubmitted | Native Authenticator Delegation: a `0xef0101` designator for both EIP-8430 and EIP-8141 |
 
 The canonical authenticator set's companion ERC still has no assigned number. The Celo CIP-64 discussion (posts #12-23) drove the transaction-type renumbering. Posts #24-26 explored non-admin initiation and actor management. Post #27 (July 30) proposed a permissionless public `POLICY` actor, answered in posts #28-29 (August 23) as an `AlwaysValidAuthenticator`. Posts #30-31 (August 28-30) raised cross-chain admin freshness, posts #32 and #34 discussed phase-skipping refunds, and posts #33 and #35 (September 2-11) led to PR #12320's calldata floor. Neither the EIP-8130 thread (post #35) nor the EIP-8430 thread (post #6) received a post between October 21 and November 23.
 
@@ -119,6 +123,7 @@ The canonical authenticator set's companion ERC still has no assigned number. Th
 | #12185 | 2026-08-18 -> 2026-08-19 | chunter-cb | First adoption-profile and bounded-authentication-gas draft, superseded by #12204 |
 | #12192 | 2026-08-18 -> 2026-08-19 | chunter-cb | Follow-up transaction-context and timestamp draft, superseded by #12204 |
 | #12248 | 2026-08-27 -> 2026-09-03 | pedrouid | Proposed separate transaction, Keystore, and advanced-controls EIPs (8398/8401/8402); editors asked for one EIP per PR and abcoathup suggested a separate Keystore EIP |
+| #12341 | 2026-09-15 -> 2026-12-16 | AnkushinDaniil | Optional model-neutral change digest; closed by its author without comment or author review |
 
 ---
 
@@ -141,6 +146,7 @@ The canonical authenticator set's companion ERC still has no assigned number. Th
 | leekt (taek.eth) | Author of EIP-8397, the EIP-8141 companion with an `IAuthenticator`-shaped authenticator scheme |
 | pedrouid | Proposed the closed three-EIP decomposition (#12248) and the open checkpointed Keystore PRs (#12293, #12313) |
 | sm-stack | Built an EIP-8288 aggregation proof of concept on OP Stack using the EIP-8130 Keystore and EIP-8430 transaction |
+| matthewwalsh0 | MetaMask contributor; built the experimental post-quantum proof of concept that reads keys from the EIP-8130 Keystore |
 | xenoliss | Base client contributor; moved Base's signing domains and removed the Keystore from Base's client (base/base #6552, #6635) |
 
 ---

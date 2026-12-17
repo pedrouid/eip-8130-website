@@ -77,7 +77,7 @@ Account Lock freezes actor changes and delegations. The merged text no longer gr
 | Locked account | Actor configuration cannot change during the notice window | That a non-canonical authenticator's dependencies are unchanged |
 | Locked account plus canonical account bytecode | Actor set is frozen and ETH can leave only as gas | The node's rate-limit policy, which remains local |
 
-Rate limits and minimum lock delays remain node policy. Draft PR [#12462](https://github.com/ethereum/EIPs/pull/12462) would remove account lock entirely and restate high-rate payers as canonical bytecode plus an immutable contract-backed admin.
+Rate limits and minimum lock delays remain node policy. Draft PR [#12462](https://github.com/ethereum/EIPs/pull/12462) would remove account lock entirely and restate high-rate payers as canonical bytecode plus an immutable contract-backed admin. The author's unsubmitted Minimal Keystore draft goes further, removing lock and the value rules and leaving high-rate payer qualification to a separate ERC; it also narrows invalidation so one account's config changes cannot invalidate another account's pending transactions.
 
 ## 5. Statelessness and witness costs
 
@@ -101,7 +101,7 @@ Two open extension drafts target state growth directly. EIP-8387 ("Stateless Acc
 | Gas bound | Constant canonical cost, or `MAX_AUTHENTICATION_GAS` | `MAX_VERIFY_GAS = 100,000` for the public validation prefix |
 | State dependencies | Account config plus the selected authenticator | Recorded sender slots, paymaster state, and allowed prefix dependencies |
 
-The two models are converging at the edges. EIP-8130 now names EIP-8141 frame accounts as Keystore consumers, and EIP-8141's companion EIP-8397 adds a fixed-gas, state-independent `AUTHENTICATOR` scheme whose returned `key_id` is checked before a VERIFY frame runs.
+The two models converge in one respect and diverge in another. Both now put signature verification in a fixed-cost, state-independent step before account logic: EIP-8141's December `PROOF` frames run verifiers in a pure context that cannot read state, a stronger version of the property EIP-8130 claims for canonical authenticators. But EIP-8141 rejects verifiers that return the authenticated key, so its stateful authorization lives in VERIFY code testing claims against stored keys, which is where an EIP-8130-style keystore would plug in for frame accounts.
 
 ## 7. Open specification questions
 

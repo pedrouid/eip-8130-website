@@ -6,7 +6,7 @@
 
 EIP-8130's current canonical set has no post-quantum authenticator. Its extensibility story is architectural: anyone can deploy an `IAuthenticator`, and since PR [#12204](https://github.com/ethereum/EIPs/pull/12204) (Aug 19) the activation question has an answer. On a base layer the enshrined canonical set changes only through a hard fork; other chains may extend it through the companion ERC; and a permissive chain can accept a non-canonical PQ authenticator on the transaction path within `MAX_AUTHENTICATION_GAS`, at metered rather than enshrined cost. "No hard fork required" is therefore false for L1 canonical status. Its sibling EIP-8430 is secp256k1-only on its own; a PQ signature reaches it only through the EIP-8130 integration, and open draft EIP-8388 would extend the same Keystore authentication to EIP-1559 and EIP-2930 transactions.
 
-The most important comparison correction is EIP-8202. Its current canonical draft does **not** contain P-256 or Falcon-512. It defines secp256k1 plus `SCHEME_EPHEMERAL_K1`, a Merkle-committed sequence of single-use secp256k1 keys that the proposal describes as quantum-safe against retrospective key recovery. EIP-8141 takes another path: arbitrary witness bytes can be verified by account code, EIP-8397 adds permissionless pure authenticators at a fixed gas cost, and the merged EIP-8288 sibling specifies in-mempool signature and proof aggregation.
+The most important comparison correction is EIP-8202. Its current canonical draft does **not** contain P-256 or Falcon-512. It defines secp256k1 plus `SCHEME_EPHEMERAL_K1`, a Merkle-committed sequence of single-use secp256k1 keys that the proposal describes as quantum-safe against retrospective key recovery. EIP-8141 takes another path: since December 5 a signature is proven in a `PROOF` frame by a pure-context verifier named by address, with a protocol leanSPHINCS verifier and any contract usable for other schemes, and the EIP-8288 aggregation sibling has been deferred past Hegotá.
 
 ## 1. EIP-8130: an extension point, not a PQ scheme
 
@@ -58,11 +58,11 @@ P-256 and Falcon-512 appeared during PR #11438's development and in its original
 
 ## 4. EIP-8141 and EIP-8288
 
-EIP-8141's outer `signatures` list includes `ARBITRARY (0x0)`. The protocol does not verify those bytes cryptographically; account code reads them through `SIGPARAM` and performs custom verification in a VERIFY frame. Under the proposal, that can express a PQ verifier without adding a protocol-native scheme.
+EIP-8141 dropped its outer signature list on December 5 (PR #12714). A transaction now proves each signature in a `PROOF` frame whose verifier, named by address, runs in a pure context that cannot read state; VERIFY code checks the proven claim with `HASCLAIM`. The protocol ships secp256k1 and leanSPHINCS verifiers at provisional devnet addresses (a P256 one was removed December 11), and leanSPHINCS was sized to fit the 100,000-gas `MAX_VERIFY_GAS`; forum measurements in December show LMS and SLH-DSA contract verifiers do not. The rationale rejects verifiers that return the key they authenticate, so EIP-8141 deliberately does not adopt EIP-8130's `IAuthenticator` shape, though the account-level keystore idea drew support at the December 15 PQAI call.
 
-[PR #12011](https://github.com/ethereum/EIPs/pull/12011) proposed formalizing EIP-8141's protocol-validated scheme table as a consensus registry, with `ARBITRARY` retained for account-code experimentation. It closed without merging on July 29, so the current EIP-8141 draft still has no standalone scheme-registry process.
+[PR #12011](https://github.com/ethereum/EIPs/pull/12011) had proposed a consensus scheme registry and closed without merging on July 29; verifiers named by address replace that idea.
 
-EIP-8288 targets a different problem: aggregating PQ signatures and STARK proofs. It merged as a Draft on September 9 (PR #11772) and was renamed "In-mempool signature and proof aggregation"; its `DEP_VERIFY_FRAME_MODE` moved to `4` in PR #12309. EIP-8397 (merged October 14) adds an `AUTHENTICATOR` scheme: a permissionless contract returns a `key_id` from `authenticate(digest, proof)` in an enforced pure context at a fixed 52,600 gas. That is EIP-8130's interface without a canonical set, and a direct route for PQ verifiers. Neither is deployed.
+EIP-8288 targets a different problem: aggregating PQ signatures and STARK proofs. It merged as a Draft on September 9 (PR #11772), and its dependency frame became mode `5` after proof frames took `3`; at the December 15 PQAI call it was moved to a fork after Hegotá. EIP-8397 (merged October 14) added an `authenticate(digest, proof) -> key_id` scheme, EIP-8130's interface without a canonical set, but it plugged into the signature list that no longer exists. Neither is deployed.
 
 EIP-8175's current draft defines secp256k1 and Ed25519. Draft PR #11431 proposes Falcon-512, but it is not merged.
 
@@ -71,7 +71,7 @@ EIP-8175's current draft defines secp256k1 and Ed25519. Draft PR #11431 proposes
 | Proposal | Current draft's PQ mechanism | Adding another scheme | Aggregation |
 |---|---|---|---|
 | EIP-8130 | None in the canonical set | Deploying is permissionless; permissive chains accept it within a gas cap; canonical status takes a hard fork on L1 | None specified |
-| EIP-8141 | Custom verifier through `ARBITRARY` witness bytes, account code, or an EIP-8397 authenticator | Permissionless; registry PR #12011 closed without merge | Merged sibling EIP-8288 specifies in-mempool aggregation |
+| EIP-8141 | leanSPHINCS protocol verifier in a `PROOF` frame; other schemes as pure contract verifiers | Any contract verifier by address; protocol verifiers by network upgrade | EIP-8288 aggregation, deferred past Hegotá |
 | EIP-8175 | None; secp256k1 and Ed25519 only | New protocol signature type; Falcon-512 is an open draft PR | None specified |
 | EIP-8202 | `SCHEME_EPHEMERAL_K1`, based on single-use Merkle-committed ECDSA keys | A distinct EIP registers another `scheme_id`; no envelope redesign | None specified |
 | Tempo-like gist | None; secp256k1, P-256, and WebAuthn | Transaction-format change and client activation | None specified |

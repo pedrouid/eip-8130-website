@@ -2,11 +2,11 @@
 
 ---
 
-The "Original (Oct 14)" column reflects the baseline established by [PR #11186](https://github.com/ethereum/EIPs/pull/11186), the first version of `eip-8130.md` merged into the ethereum/EIPs repo (merged February 28, 2026). October 14, 2025 is the EIP's `created` frontmatter date (concept inception; the EthMagicians thread itself opened October 24); no spec text existed in the repo at that time, so the comparison below is against the substance of #11186, not a document that existed on that calendar date. "Latest (Nov 23)" reflects `master` after [PR #12386](https://github.com/ethereum/EIPs/pull/12386) (merged October 8, 2026) for EIP-8130 and after [PR #12385](https://github.com/ethereum/EIPs/pull/12385) (merged November 23, 2026) for sibling standard EIP-8430, which now carries the transaction type EIP-8130 used to define. Transaction-format rows describe EIP-8430.
+The "Original (Oct 14)" column reflects the baseline established by [PR #11186](https://github.com/ethereum/EIPs/pull/11186), the first version of `eip-8130.md` merged into the ethereum/EIPs repo (merged February 28, 2026). October 14, 2025 is the EIP's `created` frontmatter date (concept inception; the EthMagicians thread itself opened October 24); no spec text existed in the repo at that time, so the comparison below is against the substance of #11186, not a document that existed on that calendar date. "Latest (Dec 17)" reflects `master` after [PR #12386](https://github.com/ethereum/EIPs/pull/12386) (merged October 8, 2026) for EIP-8130 and after [PR #12385](https://github.com/ethereum/EIPs/pull/12385) (merged November 23, 2026) for sibling standard EIP-8430, which now carries the transaction type EIP-8130 used to define. Transaction-format rows describe EIP-8430.
 
 ## Structural Comparison
 
-| Aspect | Original (Oct 14) | Latest (Nov 23) |
+| Aspect | Original (Oct 14) | Latest (Dec 17) |
 |---|---|---|
 | **Spec scope and title** | "Account Abstraction by Account Configuration": one EIP defining a transaction type, its validation rules, and the Account Configuration Contract | "Keystore Accounts": the Keystore only, specified as transport-neutral for native transactions, EIP-8141 frame accounts, ERC-4337, and applications. Renamed in PR #12295 (Sep 3); transaction type moved to EIP-8430 in PR #12386 (Oct 8) |
 | **Configuration system** | Account Configuration Contract with most internal mechanics repeated in the EIP | Keystore at `KEYSTORE_ADDRESS`; the canonical Base contracts are authoritative for lower-level mechanics (PR #12135, Aug 11). Consumers must authenticate equivalently to `authenticateActor` |
@@ -58,16 +58,17 @@ For ten months EIP-8130 was a transaction type that happened to define an accoun
 
 ## Active Proposals That May Change the Comparison
 
-*As of November 23, 2026, eight PRs remain open against EIP-8130. EIP-8430 has merged and has no open PRs.*
+*As of December 17, 2026, eight PRs remain open against EIP-8130 (#12341 closed, #12887 opened). EIP-8430 has no open PRs.*
 
 | Proposal | PR | Impact |
 |---|---|---|
+| **Minimal Keystore (unsubmitted)** | [chunter-cb/EIPs #31](https://github.com/chunter-cb/EIPs/pull/31) | On the author's fork, not upstream. Would replace scope with `CONFIG`/`OPERATOR`/`PAYER`, make policy grants zero-scope actors, retire the implicit EOA key via EIP-7851, and remove lock, epochs, built-in creation, `POLICY`, and `NONCE`; it goes further than #12462. A paired EIP-8430 revision (#32) would remove open payers |
 | **Simplify the Keystore** | [#12462](https://github.com/ethereum/EIPs/pull/12462) | Draft. Would cut scope to OPERATOR and POLICY, remove the policy manager slots and account lock, and add multichain epochs. Would rewrite the scope, policy, lock, and payer rows |
 | **Two-track epochs and transient actors** | [#12334](https://github.com/ethereum/EIPs/pull/12334) | Draft. Multichain epoch and unsequenced mode, `IncrementEpoch`, and a one-transaction actor tier in transient storage |
 | **Four-tier authenticator classes** | [#12210](https://github.com/ethereum/EIPs/pull/12210) | Draft. CANONICAL, PURE, BOUNDED, ARBITRARY mempool tiers over the permissive acceptance policy |
 | **Checkpointed Keystore / actors** | [#12293](https://github.com/ethereum/EIPs/pull/12293), [#12313](https://github.com/ethereum/EIPs/pull/12313) | Two alternative designs for admin-co-approved, offchain-maintained non-admin actor sets |
-| **Model-neutral change digest** | [#12341](https://github.com/ethereum/EIPs/pull/12341) | Optional digest letting one signed actor change apply across models and chains |
 | **Expiry at create and import** | [#11919](https://github.com/ethereum/EIPs/pull/11919) | Would let initial actors carry `expiry`; written against pre-#12333 import text |
 | **Opaque input bytes field** | [#11578](https://github.com/ethereum/EIPs/pull/11578) | A second tx-level annotation field; would now need retargeting at EIP-8430 |
+| **Author list** | [#12887](https://github.com/ethereum/EIPs/pull/12887) | Draft adding three Coinbase contributors as EIP-8130 authors; no technical change |
 
-If #12462 merges, the scope, policy, lock, and sponsorship rows change again, reversing much of the July 13 grant model.
+If #12462 or the unsubmitted Minimal Keystore lands, the scope, policy, lock, account-creation, and sponsorship rows change again, reversing much of the July 13 grant model.
