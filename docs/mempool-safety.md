@@ -101,7 +101,7 @@ Two open extension drafts target state growth directly. EIP-8387 ("Stateless Acc
 | Gas bound | Constant canonical cost, or `MAX_AUTHENTICATION_GAS` | `MAX_VERIFY_GAS = 100,000` for the public validation prefix |
 | State dependencies | Account config plus the selected authenticator | Recorded sender slots, paymaster state, and allowed prefix dependencies |
 
-The two models converge in one respect and diverge in another. Both now put signature verification in a fixed-cost, state-independent step before account logic: EIP-8141's December `PROOF` frames run verifiers in a pure context that cannot read state, a stronger version of the property EIP-8130 claims for canonical authenticators. But EIP-8141 rejects verifiers that return the authenticated key, so its stateful authorization lives in VERIFY code testing claims against stored keys, which is where an EIP-8130-style keystore would plug in for frame accounts.
+The two models converge in one respect and diverge in another. Both now put signature verification in a fixed-cost, state-independent step before account logic: EIP-8141's December `PROOF` frames run verifiers in a pure context that cannot read state, a stronger version of the property EIP-8130 claims for canonical authenticators. But EIP-8141 rejects verifiers that return the authenticated key, so its stateful authorization lives in VERIFY code testing claims against stored keys, which is where an EIP-8130-style keystore would plug in for frame accounts. The December 17 interop decision log scopes EIP-8141's first public mempool to `PROOF` and `VERIFY` shapes without paymasters, and would admit a keystore only if wallets broadly back one and it can be shown "safe in the mempool."
 
 ## 7. Open specification questions
 
@@ -111,7 +111,7 @@ Questions the merged text still leaves open:
 
 - What tracking or rate-limit rules should a permissive node apply to stateful authenticators, if #12210 does not merge?
 - Are canonical authenticator and canonical account code hashes pinned, and where is the canonical account set catalogued?
-- How should a node treat a Keystore integration when EIP-8430 itself is not yet merged?
+- What would make a keystore "safe in the mempool" for L1 frame accounts, and would EIP-8130's enumerable invalidator set for canonical authenticators meet that bar?
 
 These are specification gaps, not proof that the model is unsafe.
 

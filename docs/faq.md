@@ -287,10 +287,10 @@ EIP-8141, with six since its December rewrite replaced `SIGPARAM` and `SIGDATACO
 An EIP-8141 companion (merged Oct 14) with `authenticate(digest, proof) -> key_id` authenticators, EIP-8130's interface without a canonical set; it is stale since EIP-8141 dropped its signature list on December 5. See [EIP-8141](/eip-8141).
 
 **8.10 Did L1 developers choose between EIP-8130 and EIP-8141?**
-Effectively yes for L1: EIP-8141 is one of three EL EIPs in Hegotá's planned Q1 scope per the December 15 PQAI call, and neither EIP-8130 nor EIP-8430 is on any Hegotá list. See [Feedback Evolution](/feedback-evolution).
+Effectively yes for L1: ACDE #251 (December 17) scheduled EIP-8141 with EIP-7851 and EIP-8151 for a Hegotá targeted at the end of Q1 2027, and neither EIP-8130 nor EIP-8430 is on any Hegotá list. See [Feedback Evolution](/feedback-evolution).
 
 **8.11 Is there L1 interest in a keystore like EIP-8130's?**
-Yes, as an account-layer standard: at the December 15 PQAI call wallets asked for a standard key store "such as EIP-8130" and lightclient replied "I support the keystore," but no keystore EIP is in Hegotá. See [Developer Tooling](/developer-tooling).
+Yes, conditionally: wallets asked for a standard key store "such as EIP-8130" on December 15, and on December 17 core developers said they would admit a keystore to the public mempool if wallets covering about 80% of users back one. No keystore EIP is in Hegotá or named yet. See [Developer Tooling](/developer-tooling).
 
 ---
 

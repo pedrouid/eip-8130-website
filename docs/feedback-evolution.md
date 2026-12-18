@@ -234,10 +234,14 @@ MetaMask's experimental post-quantum proof of concept treated the EIP-8130 Keyst
 
 A one-line draft would add Amie Corso, Conner Swenberg, and Danyal Prout, all Coinbase, to EIP-8130's author list. It has no review.
 
+### Core developers set a bar for a keystore (Eisblume interop and ACDE #251, December 17)
+
+ACDE #251 scheduled EIP-7851 and EIP-8151 alongside EIP-8141 and declined frame companions EIP-7906, EIP-8250, and EIP-8272. Reporting from that week's Eisblume client interop, lightclient said a keystore would be used in the public mempool "if all teams are broadly in support of the key store," while whether the default account uses it is "open to discussion." The [decision log](https://hackmd.io/@matt/eisblume-decision-log) sets broad support at wallets covering about 80% of users, gives them one to two weeks to present in-account and keystore options, and sketches a keystore mapping each account to one key. It does not name EIP-8130, whose multi-actor Keystore goes well beyond that sketch.
+
 ---
 
 ## Where Things Stand
 
-As of December 17, 2026, both sibling standards are merged Drafts with no spec-file changes since October 8 (EIP-8130, 49 PRs) and November 23 (EIP-8430). The live work is elsewhere: an unsubmitted Minimal Keystore and EIP-8430 revision on the author's fork, eight open EIP-8130 PRs, and four extension drafts. Hegotá is planned for Q1 with EIP-8141, EIP-7851, and EIP-8151 on the execution layer; ACDE #251's ratification was not yet published. Base plans only EIP-8430, still without a date, while wallets and core developers now discuss a standard keystore in the abstract, citing EIP-8130 as the model.
+As of December 18, 2026, both sibling standards are merged Drafts with no spec-file changes since October 8 (EIP-8130, 49 PRs) and November 23 (EIP-8430). The live work is elsewhere: an unsubmitted Minimal Keystore and EIP-8430 revision on the author's fork, eight open EIP-8130 PRs, and four extension drafts. ACDE #251 confirmed Hegotá's execution layer as EIP-8141, EIP-7851, and EIP-8151, with a spec freeze targeted for December 29 and a working timeline of the end of Q1 2027. Base plans only EIP-8430, still without a date. On L1, core developers would admit a keystore to the public mempool if wallets covering about 80% of users back one; wallets have cited EIP-8130 as the model, but the decision log sketches a simpler one-key-per-account design.
 
 For the mechanical PR-by-PR record, see [Merged Changes](/merged-changes). For the spec as it stands today, see [EIP-8130 Spec](/current-spec).

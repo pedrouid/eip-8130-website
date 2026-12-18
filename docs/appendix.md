@@ -175,6 +175,7 @@ The canonical authenticator set's companion ERC still has no assigned number. Th
 - [It's time to scale the trust: EIP-8288 on OP Stack](https://ethresear.ch/t/its-time-to-scale-the-trust-eip-8288-on-op-stack/26208)
 - [An Ethlabs view on post-quantum and post-AI timelines: pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351)
 - [Thoughts on pqai, Hegota, and FOCIL](https://ethereum-magicians.org/t/thoughts-on-pqai-hegota-and-focil/30421)
+- [Eisblume Decision Log](https://hackmd.io/@matt/eisblume-decision-log)
 - [Why Decentralized State is Important for Ethereum](https://ethresear.ch/t/why-decentralized-state-is-important-for-ethereum/25622)
 
 ---

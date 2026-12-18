@@ -43,6 +43,8 @@ The Keystore is an ordinary contract, so any EVM chain can deploy it with no pro
 
 A chain may also enshrine the Keystore natively, or use native reads only as a mempool optimization, without adopting EIP-8430.
 
+On L1 this is the path with an opening. At ACDE #251 (December 17) core developers said they would admit a keystore to the public mempool for EIP-8141 frame accounts if wallets covering about 80% of users back one, with wallets due to present in-account and keystore options within one to two weeks. The [decision log](https://hackmd.io/@matt/eisblume-decision-log) sketches one key per account and does not name EIP-8130, so this is an opening for the Keystore idea, not yet for its text.
+
 ### Both together
 
 On a chain running both, EIP-8130 fills EIP-8430's extension points (next section). The result is the full design the single EIP used to describe: one native transaction whose sender and payer can be any Keystore actor, gated by scope, with account creation and signed configuration changes carried in the same transaction. Accounts with no Keystore state see no difference: EIP-8130 guarantees identical validity, execution, and gas for them, and EIP-8430 prices every authentication, including plain secp256k1, as a signature check plus one cold authorization read so that an extension storing authorizations "need not reprice secp256k1 transactions."
